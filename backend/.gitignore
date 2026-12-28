@@ -1,0 +1,44 @@
+# Binaries & build artifacts
+bin/
+dist/
+tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.out
+
+# Test & coverage files
+*.test
+coverage.out
+coverage.html
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+config.json
+config.yaml
+*.pem
+*.key
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Go workspace & vendor
+go.work
+go.work.sum
+/vendor/
