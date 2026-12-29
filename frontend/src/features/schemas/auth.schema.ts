@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const loginSchema = z.object({
   email: z.string().trim().email('Masukkan alamat email yang valid'),
   password: z.string().min(1, 'Password wajib diisi'),
+  remember_me: z.boolean().optional(),
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
@@ -37,7 +38,6 @@ export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;
 export const updatePreferencesSchema = z.object({
   theme_preference: z.enum(['light', 'dark']).optional(),
   timezone: z.string().max(64).optional(),
-  in_app_notifications_enabled: z.boolean().optional(),
 });
 
 export type UpdatePreferencesFormValues = z.infer<typeof updatePreferencesSchema>;

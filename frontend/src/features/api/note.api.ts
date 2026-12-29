@@ -38,7 +38,7 @@ export const noteApi = {
       params: { month },
       signal,
     });
-    return res.data.data;
+    return res.data.data ?? [];
   },
 
   async getStreak(signal?: AbortSignal): Promise<StreakStats> {
@@ -54,11 +54,14 @@ export const noteApi = {
       params,
       signal,
     });
-    return res.data;
+    return {
+      ...res.data,
+      data: res.data.data ?? [],
+    };
   },
 
   async getTags(signal?: AbortSignal): Promise<TagItem[]> {
     const res = await apiClient.get<ApiResponse<TagItem[]>>('/api/tags', { signal });
-    return res.data.data;
+    return res.data.data ?? [];
   },
 };

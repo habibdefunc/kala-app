@@ -8,7 +8,6 @@ CREATE TABLE users (
     bio                          VARCHAR(160) NULL,
     theme_preference             VARCHAR(10)  NOT NULL DEFAULT 'light' CHECK (theme_preference IN ('light', 'dark')),
     timezone                     VARCHAR(64)  NOT NULL DEFAULT 'Asia/Jakarta',
-    in_app_notifications_enabled BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at                   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at                   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     deleted_at                   TIMESTAMPTZ  NULL

@@ -1,58 +1,51 @@
 # Desain Aplikasi (UI/UX Design Spec) — Kala
 
 **Nama Aplikasi:** Kala  
-**Arah Visual:** Minimalis, hangat, tenang (*calm*), dan fokus pada menulis.  
+**Arah Visual:** Editorial Neo-Brutalist di atas kertas hangat (*warm paper*), tegas, taktil, namun tetap nyaman untuk menulis harian.  
 **Dokumen Terkait:** [PRD.md](./PRD.md) · [MVP.md](./MVP.md) · [SCHEMA.md](./SCHEMA.md)  
 
 ---
 
 ## 1. Filosofi Desain
 
-**Kala** dirancang agar terasa seperti membuka buku catatan kertas yang bersih di meja yang tenang:
-- **Minim distraksi:** Begitu masuk, mata langsung tertuju pada tanggal hari ini dan ruang tulis yang lapang.
-- **Nyaman dibaca lama:** Menggunakan warna latar hangat (*warm paper* di mode terang, *deep charcoal* lembut di mode gelap — bukan hitam pekat `#000000` yang menyilaukan).
-- **Aksi cepat:** Tidak ada modal/popup yang mengganggu. Pilih mood cukup 1 klik, pin cukup 1 klik, dan menulis langsung tersimpan otomatis.
+**Kala** menggabungkan rasa buku catatan kertas cetak dengan karakter **Neo-Brutalist** yang tegas dalam satu tema tunggal (*single signature theme*):
+- **Bukan putih polos:** Latar utama memakai *warm paper* (`#EDE9DF`) agar mata tidak silau saat membaca dan menulis lama.
+- **Geometri tegas & taktil:** Garis tepi solid `2px`, sudut tajam (`3px` sampai `4px`), dan *hard offset shadow* (`2px` sampai `4px`) pada kartu utama serta tombol aktif yang memendek saat ditekan.
+- **Identitas warna Kala (Go Blue):** Menggunakan aksen *Gopher Blue* (`#007391`) dengan highlight *Go Cyan* (`#00ADD8`) untuk penanda streak dan tanggal hari ini.
 
 ---
 
 ## 2. Sistem Warna (Color Palette)
 
-### Mode Terang (Light Mode — *Warm Paper*)
+### Tema Tunggal (*Warm Paper + Go Blue Neo-Brutalist*)
 | Peran | Hex | Penggunaan |
 |-------|-----|------------|
-| Background Utama | `#FAF8F5` | Latar halaman editor |
-| Surface / Sidebar | `#F2EFE9` | Latar sidebar, kartu kalender, input pencarian |
-| Border Halus | `#E5E0D8` | Garis pemisah antar bagian |
-| Teks Utama | `#26231F` | Judul tanggal & isi catatan |
-| Teks Sekunder | `#736B62` | Label kecil, indikator *auto-save*, tanggal non-aktif |
-| Aksen Utama | `#C26D4A` | Tombol aktif, tanggal terpilih, badge streak (*warm terracotta*) |
+| Background Utama (`--kala-bg`) | `#EDE9DF` | Latar halaman utama (warm newsprint paper) |
+| Surface (`--kala-surface`) | `#E2DDD0` | Toolbar editor, chip tagar, hover sekunder |
+| Elevated Card (`--kala-elevated`) | `#F8F6F0` | Kartu catatan, kalender, form, dialog |
+| Border & Shadow (`--kala-border`) | `#181614` | Garis tepi solid `2px` dan *hard offset shadow* |
+| Teks Utama (`--kala-text`) | `#181614` | Judul tanggal & isi catatan |
+| Teks Sekunder (`--kala-text-muted`) | `#524B42` | Label metadata, petunjuk, tanggal non-aktif |
+| Aksen Utama (`--kala-accent`) | `#007391` | Tombol utama, tanggal terpilih, fokus input (*Go deep blue*) |
+| Aksen Lembut (`--kala-accent-soft`) | `#CDEFF7` | Latar tab aktif, mood terpilih, notifikasi belum dibaca |
+| Highlight (`--kala-highlight`) | `#00ADD8` | Badge streak dan penanda hari ini (*Go cyan*, teks `#10161A`) |
 
-### Mode Gelap (Dark Mode — *Evening Calm*)
-| Peran | Hex | Penggunaan |
-|-------|-----|------------|
-| Background Utama | `#181715` | Latar halaman editor |
-| Surface / Sidebar | `#211F1C` | Latar sidebar, kartu kalender, input pencarian |
-| Border Halus | `#322F2A` | Garis pemisah |
-| Teks Utama | `#EDE9E2` | Judul tanggal & isi catatan |
-| Teks Sekunder | `#9B9388` | Label kecil & metadata |
-| Aksen Utama | `#E08B67` | Tombol aktif, tanggal terpilih, badge streak |
-
-### Warna Indikator Mood (Halus / Pastel)
+### Warna Indikator Mood
 | Mood | Ikon | Warna Aksen |
 |------|------|-------------|
-| `happy` (Senang) | 😄 | `#4CAF7D` (Hijau lembut) |
-| `neutral` (Biasa) | 🙂 | `#8C99A6` (Abu kebiruan) |
-| `tired` (Capek) | 😴 | `#7E8CE0` (Indigo lembut) |
-| `stressed` (Stres) | 😤 | `#E07A5F` (Oranye hangat) |
-| `sad` (Sedih) | 😔 | `#5B8FB9` (Biru teduh) |
+| `happy` (Senang) | Smile | `#16794B` |
+| `neutral` (Biasa) | Meh | `#524B42` |
+| `tired` (Capek) | BatteryLow | `#4752B0` |
+| `stressed` (Stres) | Flame | `#B8421B` |
+| `sad` (Sedih) | CloudRain | `#245F8F` |
 
 ---
 
 ## 3. Tipografi & Jarak
 
-- **Font Judul & UI:** `Plus Jakarta Sans` atau `Inter` (bersih, modern, mudah dibaca).
-- **Font Area Menulis:** `Inter` atau opsi serif lembut (`Lora` / `Newsreader`) untuk rasa jurnal klasik, ukuran `16px` dengan *line-height* `1.75` agar mata tidak cepat lelah.
-- **Lebar Area Menulis Optimal:** Maksimal `680px–720px` di tengah layar desktop (*centered reading column*) supaya baris teks tidak terlalu panjang.
+- **Font Judul & UI:** `Plus Jakarta Sans` (bobot `400` sampai `800`) untuk keterbacaan tinggi dan judul editorial yang kuat.
+- **Font Metadata & Tagar:** `IBM Plex Mono` (`500`, `600`) untuk label bagian, tanggal kalender, hitungan streak, `#tag`, dan petunjuk shortcut.
+- **Lebar Area Menulis Optimal:** Maksimal `700px` di tengah layar desktop (*centered reading column*) supaya baris teks nyaman dibaca.
 
 ---
 

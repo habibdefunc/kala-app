@@ -3,6 +3,6 @@ import { env } from '@/lib/env';
 
 export function useDocumentTitle(pageTitle?: string) {
   useEffect(() => {
-    document.title = pageTitle ? `${pageTitle} - ${env.appName}` : `${env.appName} - Catatan Harian`;
+    document.title = pageTitle ? `${pageTitle} - ${env.appName}` : `Catatan - ${env.appName}`;
   }, [pageTitle]);
 }

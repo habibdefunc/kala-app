@@ -2,6 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { noteApi } from '@/features/api/note.api';
 import { getMonthKey } from '@/utils/date';
+import {
+  parseEntries,
+  serializeEntries,
+  toggleChecklistLineInEntries,
+} from '@/utils/note-entries';
 import type { NotesFilterParams, UpsertDailyNoteRequest } from '@/features/types/note.types';
 
 export const NOTE_QUERY_KEYS = {
@@ -32,7 +37,6 @@ export function useUpsertNote(date: string) {
       queryClient.invalidateQueries({ queryKey: NOTE_QUERY_KEYS.calendar(getMonthKey(date)) });
       queryClient.invalidateQueries({ queryKey: NOTE_QUERY_KEYS.tags });
       queryClient.invalidateQueries({ queryKey: ['notes', 'search'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 }
@@ -83,5 +87,39 @@ export function useTags() {
   return useQuery({
     queryKey: NOTE_QUERY_KEYS.tags,
     queryFn: ({ signal }) => noteApi.getTags(signal),
+  });
+}
+
+export interface ToggleChecklistPayload {
+  noteDate: string;
+  entryIndex: number;
+  checklistIdx: number;
+  label: string;
+}
+
+export function useToggleChecklistInNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ noteDate, entryIndex, checklistIdx, label }: ToggleChecklistPayload) => {
+      const fullNote = await noteApi.getNoteByDate(noteDate);
+      const entries = parseEntries(fullNote.content ?? '');
+      const updatedEntries = toggleChecklistLineInEntries(entries, entryIndex, checklistIdx, label);
+      if (!updatedEntries) {
+        throw new Error('Kotak centang tidak ditemukan pada catatan ini.');
+      }
+
+      return noteApi.upsertNoteByDate(noteDate, {
+        content: serializeEntries(updatedEntries),
+        mood: fullNote.mood,
+        is_pinned: fullNote.is_pinned,
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: NOTE_QUERY_KEYS.all });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Gagal memperbarui ceklis.');
+    },
   });
 }

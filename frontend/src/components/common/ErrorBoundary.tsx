@@ -27,8 +27,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         <main className="flex min-h-dvh flex-col items-center justify-center bg-[var(--kala-bg)] px-6 text-center text-[var(--kala-text)]">
-          <div className="max-w-md rounded-xl border border-[var(--kala-border)] bg-[var(--kala-elevated)] p-6">
-            <h1 className="text-lg font-bold text-[var(--kala-text)]">
+          <div className="kala-card max-w-md rounded-[4px] p-6">
+            <h1 className="text-lg font-extrabold text-[var(--kala-text)]">
               Terjadi kendala saat menampilkan halaman
             </h1>
             <p className="mt-2 text-sm text-[var(--kala-text-muted)]">{this.state.message}</p>

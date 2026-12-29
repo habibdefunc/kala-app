@@ -1,21 +1,18 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { Moon, Sun } from 'lucide-react';
 import { ROUTES } from '@/config/routes';
 import { registerSchema, type RegisterFormValues } from '@/features/schemas/auth.schema';
 import { useRegister } from '@/features/hooks/useAuth';
-import { useThemeStore } from '@/stores/theme-store';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { KalaLogo } from '@/components/common/KalaLogo';
 
 export function RegisterPage() {
   useDocumentTitle('Daftar');
   const navigate = useNavigate();
   const registerMutation = useRegister();
-  const theme = useThemeStore((s) => s.theme);
-  const toggleTheme = useThemeStore((s) => s.toggleTheme);
 
   const {
     register,
@@ -34,25 +31,13 @@ export function RegisterPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--kala-bg)] px-4 py-6 sm:px-6">
-      <header className="mx-auto flex w-full max-w-md items-center justify-between">
-        <span className="text-lg font-bold tracking-tight text-[var(--kala-accent)]">Kala</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Moon className="h-5 w-5" aria-hidden="true" />
-          )}
-        </Button>
+      <header className="mx-auto flex w-full max-w-md items-center justify-between border-b-2 border-[var(--kala-border)] pb-3">
+        <KalaLogo />
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
-        <div className="rounded-xl border border-[var(--kala-border)] bg-[var(--kala-elevated)] p-6 sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--kala-text)]">
+        <div className="kala-card rounded-[4px] p-6 sm:p-8">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--kala-text)]">
             Buat akun Kala
           </h1>
           <p className="mt-1.5 text-sm text-[var(--kala-text-muted)]">

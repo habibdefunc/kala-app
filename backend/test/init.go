@@ -6,7 +6,6 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
 	"github.com/habibdefunc/kala-app/internal/config"
-	"github.com/habibdefunc/kala-app/internal/entity"
 	"github.com/spf13/viper"
 	"gorm.io/gorm"
 )
@@ -33,13 +32,4 @@ func init() {
 		Validate: validate,
 		Config:   viperConfig,
 	})
-}
-
-func ClearExamples() {
-	if db == nil {
-		return
-	}
-	if err := db.Where("1 = 1").Delete(&entity.Example{}).Error; err != nil {
-		log.Error("failed to clear examples table", slog.Any("error", err))
-	}
 }

@@ -87,7 +87,7 @@ export function formatMonthLabel(monthKey: string): string {
 export function formatJoinedMonth(isoDate: string): string {
   const dt = new Date(isoDate);
   if (Number.isNaN(dt.getTime())) return '-';
-  return `${INDONESIAN_MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
+  return `${dt.getDate()} ${INDONESIAN_MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
 }
 
 export function formatRelativeTime(isoDate: string): string {

@@ -89,7 +89,6 @@ Mendaftarkan akun baru.
       "bio": null,
       "theme_preference": "light",
       "timezone": "Asia/Jakarta",
-      "in_app_notifications_enabled": true,
       "created_at": "2026-12-28T07:00:00Z"
     },
     "access_token": "eyJhbGciOiJIUzI1NiIs...",
@@ -100,12 +99,13 @@ Mendaftarkan akun baru.
 ```
 
 #### `POST /api/auth/login`
-Masuk dengan email & password.
+Masuk dengan email & password (opsional `remember_me: true` untuk memperpanjang sesi hingga 30 hari; default 30 menit).
 - **Request Body:**
 ```json
 {
   "email": "habib@example.com",
-  "password": "rahasia123"
+  "password": "rahasia123",
+  "remember_me": false
 }
 ```
 - **Response (`200 OK`):** Sama dengan response `register`.
@@ -148,9 +148,8 @@ Mengambil profil, preferensi, dan ringkasan statistik pribadi untuk halaman **Pr
     "name": "Habib",
     "email": "habib@example.com",
     "bio": "Catat hal kecil setiap hari.",
-    "theme_preference": "dark",
+    "theme_preference": "light",
     "timezone": "Asia/Jakarta",
-    "in_app_notifications_enabled": true,
     "created_at": "2026-12-28T07:00:00Z",
     "stats": {
       "total_notes": 42,
@@ -173,13 +172,11 @@ Mengubah informasi profil dasar (`name` dan/atau `bio`).
 - **Response (`200 OK`):** Mengembalikan objek `UserResponse` terbaru.
 
 #### `PATCH /api/me/preferences`
-Mengubah tema (`light` / `dark`), `timezone`, atau status notifikasi in-app (`in_app_notifications_enabled`) — semua field opsional.
+Mengubah `timezone` pengguna.
 - **Request Body:**
 ```json
 {
-  "theme_preference": "dark",
-  "timezone": "Asia/Jakarta",
-  "in_app_notifications_enabled": true
+  "timezone": "Asia/Jakarta"
 }
 ```
 - **Response (`200 OK`):** Mengembalikan objek `UserResponse` terbaru.
@@ -347,76 +344,9 @@ Mengambil daftar semua tagar milik pengguna beserta jumlah catatan yang memakain
 
 ---
 
-### 2.6 Notifikasi In-App (`/api/notifications`) *(Auth)*
-
-Jenis notifikasi (`type`) yang didukung: `streak_milestone`, `daily_reminder`, `system`.
-
-#### `GET /api/notifications`
-Mengambil daftar notifikasi in-app milik pengguna (urut `created_at DESC`).
-- **Query Params (opsional):**
-  - `unread_only`: `true` / `false` (default `false`)
-  - `page`: Nomor halaman (default `1`)
-  - `size`: Jumlah item per halaman (default `20`, max `50`)
-- **Response (`200 OK`):**
-```json
-{
-  "data": [
-    {
-      "id": "a1b2c3d4-e5f6-4789-abcd-1234567890ef",
-      "type": "streak_milestone",
-      "title": "Streak 7 hari berturut-turut!",
-      "message": "Mantap! Kamu konsisten mencatat seminggu penuh di Kala.",
-      "action_url": "/date/2026-12-28",
-      "is_read": false,
-      "read_at": null,
-      "created_at": "2026-12-28T07:25:00Z"
-    }
-  ],
-  "paging": {
-    "page": 1,
-    "size": 20,
-    "total_item": 1,
-    "total_page": 1
-  }
-}
-```
-
-#### `GET /api/notifications/unread-count`
-Mengambil jumlah notifikasi yang belum dibaca untuk badge pada ikon lonceng `[🔔]`.
-- **Response (`200 OK`):**
-```json
-{
-  "data": {
-    "unread_count": 2
-  }
-}
-```
-
-#### `PATCH /api/notifications/:id/read`
-Menandai satu notifikasi sebagai sudah dibaca.
-- **Response (`200 OK`):** Mengembalikan objek `NotificationResponse` terbaru (`is_read: true`, `read_at` terisi).
-
-#### `PATCH /api/notifications/read-all`
-Menandai seluruh notifikasi belum dibaca milik pengguna sebagai sudah dibaca.
-- **Response (`200 OK`):**
-```json
-{
-  "data": {
-    "updated_count": 2
-  }
-}
-```
-
-#### `DELETE /api/notifications/:id`
-Menghapus satu notifikasi milik pengguna.
-- **Response (`200 OK`):** `{ "data": true }`
-
----
-
 ## 3. Catatan Kontrak untuk Frontend & Backend
 
 1. **Auto-Save Debounce:** Frontend menunda pemanggilan `PUT /api/notes/:date` sekitar `600 ms` setelah ketikan terakhir. Backend menangani endpoint ini secara *idempotent* (`UPSERT` per `user_id` + `note_date`).
 2. **Ekstraksi Tagar:** Dilakukan di Backend dengan regex `#[a-zA-Z0-9_-]+` (disimpan huruf kecil tanpa `#`). Frontend cukup menampilkan array `tags` dari response.
 3. **Auto-Refresh Token:** Saat Frontend menerima `401 Unauthorized` karena `access_token` kedaluwarsa, interceptor Axios otomatis memanggil `POST /api/auth/refresh` lalu mengulang request sebelumnya.
-4. **Isolasi Data (Anti-IDOR):** Backend wajib mengambil `user_id` **hanya dari JWT claims** (bukan dari body/query) untuk semua query `daily_notes`, `tags`, dan `notifications`.
-5. **Pemicu Notifikasi In-App:** Backend membuat notifikasi secara otomatis hanya jika `users.in_app_notifications_enabled = true` (kecuali notifikasi keamanan `system` seperti ganti password yang tetap dicatat).
+4. **Isolasi Data (Anti-IDOR):** Backend wajib mengambil `user_id` **hanya dari JWT claims** (bukan dari body/query) untuk semua query `daily_notes` dan `tags`.

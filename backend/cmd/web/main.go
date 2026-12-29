@@ -1,9 +1,13 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/habibdefunc/kala-app/internal/config"
 )
@@ -27,8 +31,25 @@ func main() {
 	if webPort <= 0 {
 		webPort = 3000
 	}
-	if err := app.Listen(fmt.Sprintf(":%d", webPort)); err != nil {
-		log.Error("failed to start server", slog.Any("error", err))
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		if err := app.Listen(fmt.Sprintf(":%d", webPort)); err != nil {
+			log.Error("failed to start server", slog.Any("error", err))
+			stop()
+		}
+	}()
+
+	<-ctx.Done()
+	log.Info("shutting down server gracefully")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := app.ShutdownWithContext(shutdownCtx); err != nil {
+		log.Error("graceful shutdown failed", slog.Any("error", err))
 		os.Exit(1)
 	}
+	log.Info("server stopped cleanly")
 }

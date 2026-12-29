@@ -7,7 +7,6 @@ export interface User {
   bio: string | null;
   theme_preference: ThemePreference;
   timezone: string;
-  in_app_notifications_enabled: boolean;
   created_at: string;
 }
 

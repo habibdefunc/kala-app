@@ -12,13 +12,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--kala-accent)] text-[var(--kala-accent-contrast)] hover:bg-[var(--kala-accent-hover)] active:opacity-90 border border-transparent',
+    'border-2 border-[var(--kala-border)] bg-[var(--kala-accent)] text-[var(--kala-accent-contrast)] hover:bg-[var(--kala-accent-hover)] kala-press',
   secondary:
-    'bg-[var(--kala-elevated)] text-[var(--kala-text)] border border-[var(--kala-border)] hover:bg-[var(--kala-surface)] active:opacity-90',
+    'border-2 border-[var(--kala-border)] bg-[var(--kala-elevated)] text-[var(--kala-text)] hover:bg-[var(--kala-surface)] kala-press',
   ghost:
-    'bg-transparent text-[var(--kala-text-muted)] hover:bg-[var(--kala-surface)] hover:text-[var(--kala-text)] border border-transparent',
+    'border-2 border-transparent bg-transparent text-[var(--kala-text-muted)] hover:border-[var(--kala-border)] hover:bg-[var(--kala-elevated)] hover:text-[var(--kala-text)]',
   danger:
-    'bg-[var(--kala-danger-soft)] text-[var(--kala-danger)] border border-transparent hover:opacity-90 active:opacity-80',
+    'border-2 border-[var(--kala-border)] bg-[var(--kala-danger-soft)] text-[var(--kala-danger)] hover:brightness-95 kala-press',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -42,7 +42,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-[3px] font-bold tracking-tight transition-colors duration-150 disabled:opacity-50 disabled:shadow-none',
         variantClasses[variant],
         sizeClasses[size],
         className,

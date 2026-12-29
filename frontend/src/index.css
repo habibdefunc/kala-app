@@ -1,56 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --kala-bg: #f7fafc;
-  --kala-surface: #edf4f8;
-  --kala-elevated: #ffffff;
-  --kala-border: #d4e2ec;
-  --kala-border-strong: #b6cde0;
-  --kala-text: #0f1d2b;
-  --kala-text-muted: #4b6275;
-  --kala-accent: #007a9e;
-  --kala-accent-hover: #006380;
-  --kala-accent-soft: #e0f4fa;
-  --kala-accent-contrast: #ffffff;
-  --kala-danger: #c4362c;
-  --kala-danger-soft: #fdeceb;
-  --kala-success: #1b7f56;
-  --kala-success-soft: #e6f6ef;
-  --kala-mood-happy: #1b8a5a;
-  --kala-mood-neutral: #58728a;
-  --kala-mood-tired: #5768c4;
-  --kala-mood-stressed: #c95b35;
-  --kala-mood-sad: #2c6ea3;
+  --kala-bg: #ede9df;
+  --kala-surface: #e2ddd0;
+  --kala-elevated: #f8f6f0;
+  --kala-border: #181614;
+  --kala-border-subtle: #c7c0b2;
+  --kala-border-strong: #181614;
+  --kala-shadow-color: #181614;
+  --kala-text: #181614;
+  --kala-text-muted: #524b42;
+  --kala-accent: #007391;
+  --kala-accent-hover: #005c75;
+  --kala-accent-soft: #cdeff7;
+  --kala-accent-soft-text: #004e63;
+  --kala-accent-contrast: #fffdf9;
+  --kala-highlight: #00add8;
+  --kala-highlight-text: #10161a;
+  --kala-danger: #b42318;
+  --kala-danger-soft: #fce4e2;
+  --kala-success: #166534;
+  --kala-success-soft: #dcfce7;
+  --kala-mood-happy: #16794b;
+  --kala-mood-neutral: #524b42;
+  --kala-mood-tired: #4752b0;
+  --kala-mood-stressed: #b8421b;
+  --kala-mood-sad: #245f8f;
+  --kala-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --kala-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   color-scheme: light;
-}
-
-.dark {
-  --kala-bg: #0c141c;
-  --kala-surface: #121e29;
-  --kala-elevated: #172634;
-  --kala-border: #24384a;
-  --kala-border-strong: #345069;
-  --kala-text: #e9f1f7;
-  --kala-text-muted: #93abbf;
-  --kala-accent: #29b6db;
-  --kala-accent-hover: #4cc7e6;
-  --kala-accent-soft: #103242;
-  --kala-accent-contrast: #061822;
-  --kala-danger: #f2746b;
-  --kala-danger-soft: #36181a;
-  --kala-success: #45c48c;
-  --kala-success-soft: #112e24;
-  --kala-mood-happy: #45c48c;
-  --kala-mood-neutral: #90a8bd;
-  --kala-mood-tired: #8e9ef0;
-  --kala-mood-stressed: #ef8a67;
-  --kala-mood-sad: #6ab0e8;
-  color-scheme: dark;
 }
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--kala-font-sans);
     background-color: var(--kala-bg);
     color: var(--kala-text);
     -webkit-font-smoothing: antialiased;
@@ -88,6 +71,44 @@
   :focus-visible {
     outline: 2px solid var(--kala-accent);
     outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .font-kala-mono {
+    font-family: var(--kala-font-mono);
+  }
+
+  .kala-card {
+    border: 2px solid var(--kala-border);
+    background-color: var(--kala-elevated);
+    box-shadow: 4px 4px 0 0 var(--kala-shadow-color);
+  }
+
+  .kala-card-sm {
+    border: 2px solid var(--kala-border);
+    background-color: var(--kala-elevated);
+    box-shadow: 3px 3px 0 0 var(--kala-shadow-color);
+  }
+
+  .kala-press {
+    box-shadow: 2px 2px 0 0 var(--kala-shadow-color);
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .kala-press:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 0 var(--kala-shadow-color);
+  }
+
+  .kala-press:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--kala-shadow-color);
   }
 }
 

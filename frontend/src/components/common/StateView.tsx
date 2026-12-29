@@ -22,12 +22,12 @@ export function StateView({ kind, title, description, actionLabel, onAction }: S
   }
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--kala-border)] bg-[var(--kala-elevated)] px-5 py-8 text-center">
+    <div className="kala-card-sm flex flex-col items-center justify-center rounded-[4px] px-5 py-8 text-center">
       <p
         className={
           kind === 'error'
-            ? 'text-sm font-semibold text-[var(--kala-danger)]'
-            : 'text-sm font-semibold text-[var(--kala-text)]'
+            ? 'text-sm font-bold text-[var(--kala-danger)]'
+            : 'text-sm font-bold text-[var(--kala-text)]'
         }
       >
         {title}

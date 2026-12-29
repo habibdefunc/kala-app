@@ -7,7 +7,7 @@
 - **Catatan Harian Bebas** — Satu halaman bersih per tanggal (teks, poin, checklist) dengan *auto-save*.
 - **Mood & Streak** — Pilihan mood harian 1 klik dan hitungan konsistensi mencatat berturut-turut.
 - **Kalender, Pencarian & Tagar** — Navigasi lewat kalender mini, pencarian kata kunci cepat, filter `#tag`, dan pin catatan penting.
-- **Menu Profil & Notifikasi In-App** — Kelola akun, tema *Light/Dark Mode*, zona waktu, serta notifikasi pencapaian streak dan pengingat lembut.
+- **Menu Profil** — Kelola akun, bio singkat, zona waktu, dan keamanan password.
 
 ## Struktur Project
 

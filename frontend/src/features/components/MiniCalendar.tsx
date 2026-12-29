@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PenLine } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import {
   buildCalendarCells,
@@ -33,30 +33,30 @@ export function MiniCalendar({
   const dayMap = new Map(days.map((d) => [d.note_date, d]));
 
   return (
-    <section aria-label="Kalender bulanan" className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
+    <section aria-label="Kalender bulanan" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between border-b-2 border-[var(--kala-border)] pb-2.5">
         <button
           type="button"
           onClick={() => onMonthChange(shiftMonthKey(monthKey, -1))}
           aria-label="Bulan sebelumnya"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--kala-text-muted)] hover:bg-[var(--kala-elevated)] hover:text-[var(--kala-text)]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-transparent text-[var(--kala-text-muted)] hover:border-[var(--kala-border)] hover:bg-[var(--kala-surface)] hover:text-[var(--kala-text)]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <p className="text-sm font-semibold text-[var(--kala-text)]">
+        <p className="font-kala-mono text-sm font-semibold uppercase tracking-wide text-[var(--kala-text)]">
           {formatMonthLabel(monthKey)}
         </p>
         <button
           type="button"
           onClick={() => onMonthChange(shiftMonthKey(monthKey, 1))}
           aria-label="Bulan berikutnya"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--kala-text-muted)] hover:bg-[var(--kala-elevated)] hover:text-[var(--kala-text)]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-transparent text-[var(--kala-text-muted)] hover:border-[var(--kala-border)] hover:bg-[var(--kala-surface)] hover:text-[var(--kala-text)]"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 text-center text-[11px] font-medium text-[var(--kala-text-muted)]">
+      <div className="font-kala-mono grid grid-cols-7 text-center text-[11px] font-semibold uppercase text-[var(--kala-text-muted)]">
         {DAY_HEADERS.map((label) => (
           <span key={label} className="py-1">
             {label}
@@ -64,42 +64,86 @@ export function MiniCalendar({
         ))}
       </div>
 
-      <div className={cn('grid grid-cols-7 gap-0.5', isLoading && 'opacity-70')}>
+      <div className={cn('grid grid-cols-7 gap-1.5', isLoading && 'opacity-70')}>
         {cells.map((cell) => {
           const info = dayMap.get(cell.dateKey);
           const isSelected = cell.dateKey === selectedDate;
           const isToday = cell.dateKey === today;
           const moodMeta = info ? getMoodMeta(info.mood) : null;
-          const dotColor = moodMeta ? moodMeta.colorVar : 'var(--kala-accent)';
+          const hasNote = Boolean(info?.has_content);
+          const isPrevMonthCell = !cell.isCurrentMonth && cell.dateKey.slice(0, 7) < monthKey;
+          const isNextMonthCell = !cell.isCurrentMonth && cell.dateKey.slice(0, 7) > monthKey;
+
+          const handleCellClick = () => {
+            if (isPrevMonthCell) {
+              onMonthChange(shiftMonthKey(monthKey, -1));
+              return;
+            }
+            if (isNextMonthCell) {
+              onMonthChange(shiftMonthKey(monthKey, 1));
+              return;
+            }
+            onSelectDate(cell.dateKey);
+          };
 
           return (
             <button
               key={cell.dateKey}
               type="button"
-              onClick={() => onSelectDate(cell.dateKey)}
-              aria-label={`Buka catatan ${cell.dateKey}`}
+              onClick={handleCellClick}
+              aria-label={
+                isPrevMonthCell
+                  ? `Pindah ke bulan sebelumnya (${cell.dateKey})`
+                  : isNextMonthCell
+                    ? `Pindah ke bulan berikutnya (${cell.dateKey})`
+                    : moodMeta
+                      ? `Buka catatan ${cell.dateKey}, mood ${moodMeta.label}`
+                      : hasNote
+                        ? `Buka catatan ${cell.dateKey}, ada catatan`
+                        : `Buka catatan ${cell.dateKey}`
+              }
               aria-current={isSelected ? 'date' : undefined}
               className={cn(
-                'relative flex h-10 w-full flex-col items-center justify-center rounded-lg text-xs font-medium transition-colors',
-                !cell.isCurrentMonth && 'text-[var(--kala-text-muted)] opacity-45',
-                cell.isCurrentMonth && !isSelected && 'text-[var(--kala-text)] hover:bg-[var(--kala-elevated)]',
-                isToday && !isSelected && 'border border-[var(--kala-accent)] font-semibold',
+                'relative flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-[3px] border-2 text-xs font-bold transition-colors sm:h-14',
+                !cell.isCurrentMonth &&
+                  'border-transparent text-[var(--kala-text-muted)] opacity-50 hover:border-[var(--kala-border)] hover:bg-[var(--kala-surface)] hover:opacity-100',
+                cell.isCurrentMonth &&
+                  !isSelected &&
+                  !isToday &&
+                  'border-[var(--kala-border-subtle)] text-[var(--kala-text)] hover:border-[var(--kala-border)] hover:bg-[var(--kala-surface)]',
+                isToday &&
+                  !isSelected &&
+                  'border-[var(--kala-border)] bg-[var(--kala-highlight)] text-[var(--kala-highlight-text)] shadow-[2px_2px_0_0_var(--kala-shadow-color)]',
                 isSelected &&
-                  'bg-[var(--kala-accent)] font-semibold text-[var(--kala-accent-contrast)]',
+                  'border-[var(--kala-border)] bg-[var(--kala-accent)] text-[var(--kala-accent-contrast)] shadow-[2px_2px_0_0_var(--kala-shadow-color)]',
               )}
             >
               <span>{cell.day}</span>
-              {info?.has_content ? (
-                <span
-                  className="mt-0.5 h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor: isSelected ? 'var(--kala-accent-contrast)' : dotColor,
-                  }}
-                  aria-hidden="true"
-                />
-              ) : (
-                <span className="mt-0.5 h-1.5 w-1.5" aria-hidden="true" />
-              )}
+
+              <span className="flex h-4 items-center justify-center gap-1">
+                {hasNote ? (
+                  <span
+                    title="Ada catatan"
+                    className={cn(
+                      'inline-flex',
+                      isSelected ? 'text-[var(--kala-accent-contrast)]' : 'text-[var(--kala-accent)]',
+                    )}
+                  >
+                    <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                ) : null}
+                {moodMeta ? (
+                  <span
+                    style={{
+                      color: isSelected ? 'var(--kala-accent-contrast)' : moodMeta.colorVar,
+                    }}
+                    title={`Mood: ${moodMeta.label}`}
+                    className="inline-flex"
+                  >
+                    <moodMeta.Icon className="h-3.5 w-3.5" aria-hidden={true} />
+                  </span>
+                ) : null}
+              </span>
             </button>
           );
         })}

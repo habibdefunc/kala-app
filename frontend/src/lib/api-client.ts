@@ -1,8 +1,6 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosError } from 'axios';
 import { env } from '@/lib/env';
 import { useAuthStore } from '@/stores/auth-store';
-import type { ApiResponse } from '@/types/api';
-import type { TokenResponse } from '@/features/types/auth.types';
 
 export const apiClient = axios.create({
   baseURL: env.apiBaseUrl,
@@ -11,34 +9,6 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
-
-interface RetryableRequestConfig extends InternalAxiosRequestConfig {
-  _retry?: boolean;
-}
-
-let refreshPromise: Promise<string | null> | null = null;
-
-async function performTokenRefresh(): Promise<string | null> {
-  const { refreshToken, setTokens, clearSession } = useAuthStore.getState();
-  if (!refreshToken) {
-    clearSession();
-    return null;
-  }
-
-  try {
-    const response = await axios.post<ApiResponse<TokenResponse>>(
-      `${env.apiBaseUrl}/api/auth/refresh`,
-      { refresh_token: refreshToken },
-      { headers: { 'Content-Type': 'application/json' }, timeout: 10000 },
-    );
-    const { access_token, refresh_token } = response.data.data;
-    setTokens({ accessToken: access_token, refreshToken: refresh_token });
-    return access_token;
-  } catch {
-    clearSession();
-    return null;
-  }
-}
 
 apiClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
@@ -51,31 +21,12 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<{ errors?: string | Record<string, string[]> }>) => {
-    const originalRequest = error.config as RetryableRequestConfig | undefined;
+    const requestUrl = error.config?.url ?? '';
     const isAuthEndpoint =
-      originalRequest?.url?.includes('/api/auth/login') ||
-      originalRequest?.url?.includes('/api/auth/register') ||
-      originalRequest?.url?.includes('/api/auth/refresh');
+      requestUrl.includes('/api/auth/login') || requestUrl.includes('/api/auth/register');
 
-    if (
-      error.response?.status === 401 &&
-      originalRequest &&
-      !originalRequest._retry &&
-      !isAuthEndpoint
-    ) {
-      originalRequest._retry = true;
-
-      if (!refreshPromise) {
-        refreshPromise = performTokenRefresh().finally(() => {
-          refreshPromise = null;
-        });
-      }
-
-      const nextToken = await refreshPromise;
-      if (nextToken) {
-        originalRequest.headers.Authorization = `Bearer ${nextToken}`;
-        return apiClient(originalRequest);
-      }
+    if (error.response?.status === 401 && !isAuthEndpoint) {
+      useAuthStore.getState().clearSession();
     }
 
     const rawErrors = error.response?.data?.errors;

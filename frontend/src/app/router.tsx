@@ -13,9 +13,6 @@ const CalendarPage = lazy(() =>
 const SearchPage = lazy(() =>
   import('@/pages/SearchPage').then((m) => ({ default: m.SearchPage })),
 );
-const NotificationsPage = lazy(() =>
-  import('@/pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
-);
 const ProfilePage = lazy(() =>
   import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
@@ -87,14 +84,6 @@ export function AppRouter() {
             element={
               <ProtectedRoute>
                 <SearchPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path={ROUTES.NOTIFICATIONS}
-            element={
-              <ProtectedRoute>
-                <NotificationsPage />
               </ProtectedRoute>
             }
           />
